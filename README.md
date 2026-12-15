@@ -68,7 +68,7 @@ https://github.com/user-attachments/assets/15d16ba0-acb7-412f-8dbe-36ebd9f445c2
 
 ## Install
 
-Use a version of ComfyUI with native H3 support. Run this in the ComfyUI folder, then restart ComfyUI.
+Use a version of ComfyUI with native H3 support. Install [MiniMax H3 Accelerator](https://registry.comfy.org/nodes/comfyui-minimaxh3-accelerator) through ComfyUI Manager or run this command in your ComfyUI folder. Restart ComfyUI after installation.
 
 ```bash
 git clone https://github.com/skolastick/ComfyUI-MiniMaxH3-Accelerator.git custom_nodes/ComfyUI-MiniMaxH3-Accelerator

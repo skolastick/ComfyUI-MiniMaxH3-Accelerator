@@ -3,6 +3,7 @@ __pycache__/
 *$py.class
 .pytest_cache/
 benchmarks/out/
+/node.zip
 /HANDOFF.md
 /REDDIT_POST.md
 /assets/*.mp4

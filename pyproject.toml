@@ -9,6 +9,6 @@ dependencies = []
 Repository = "https://github.com/skolastick/ComfyUI-MiniMaxH3-Accelerator"
 
 [tool.comfy]
-PublisherId = "<COMFY_REGISTRY_PUBLISHER_ID>"
+PublisherId = "skolastick"
 DisplayName = "MiniMax H3 Accelerator"
 Icon = ""

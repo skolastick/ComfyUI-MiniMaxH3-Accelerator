@@ -410,7 +410,9 @@
         }
       ],
       "properties": {
-        "Node name for S&R": "MiniMaxH3Accelerator"
+        "Node name for S&R": "MiniMaxH3Accelerator",
+        "cnr_id": "comfyui-minimaxh3-accelerator",
+        "ver": "1.0.0"
       },
       "color": "#223c37",
       "bgcolor": "#21312e",

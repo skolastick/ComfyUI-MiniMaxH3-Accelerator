@@ -1,0 +1,6 @@
+/.gitignore
+/.comfyignore
+/tests/
+/benchmarks/*.py
+/assets/*.png
+!/assets/coast.png
