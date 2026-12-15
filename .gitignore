@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+benchmarks/out/
+/HANDOFF.md
+/REDDIT_POST.md
+/assets/*.mp4
+!assets/*.png
+*.mkv
+*.wav
+.DS_Store
+Thumbs.db

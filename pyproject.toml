@@ -1,0 +1,14 @@
+[project]
+name = "comfyui-minimaxh3-accelerator"
+description = "Speed up MiniMax H3 video generation and image edits with Residual Forecast and 4-bit visual reference caching."
+version = "1.0.0"
+license = { file = "LICENSE" }
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/skolastick/ComfyUI-MiniMaxH3-Accelerator"
+
+[tool.comfy]
+PublisherId = "<COMFY_REGISTRY_PUBLISHER_ID>"
+DisplayName = "MiniMax H3 Accelerator"
+Icon = ""
