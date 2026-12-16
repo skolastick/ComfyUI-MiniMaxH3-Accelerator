@@ -379,11 +379,7 @@ class MiniMaxH3Accelerator(io.ComfyNode):
                     display_name="Preset",
                     options=list(_PRESETS),
                     default=_BALANCED,
-                    tooltip=(
-                        "Start with Balanced. Max Speed can skip more steps. "
-                        "Reference Cache Only keeps every step and works best with large references like video clips. "
-                        "It does nothing without a reference. All presets can change details and sound."
-                    ),
+                    tooltip="Start with Balanced. Max Speed can save more time but may change details and sound.",
                 ),
             ],
             outputs=[io.Model.Output()],
