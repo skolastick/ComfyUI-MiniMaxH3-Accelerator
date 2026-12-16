@@ -1117,7 +1117,63 @@ def test_accelerator_presets():
             assert (state.start_sigma, state.end_sigma) == (1 - start, 1 - end)
     with unittest.TestCase().assertRaises(ValueError):
         mod.MiniMaxH3Accelerator.execute(Mock(), preset="unknown")
-    print("PASS: default and both presets match the measured short and long schedules")
+    print("PASS: Balanced and Max Speed keep the measured short and long schedules")
+
+
+def test_reference_cache_only():
+    model = Mock()
+    clone = model.clone.return_value
+    clone.model_options = {"transformer_options": {}}
+    clone.model.diffusion_model.blocks = [Mock() for _ in range(50)]
+    with patch.object(mod, "ResidualForecastState", side_effect=AssertionError("unexpected forecast")):
+        out, = mod.MiniMaxH3Accelerator.execute(model, preset="Reference Cache Only").result
+    assert out is clone
+    options = out.model_options["transformer_options"]
+    assert "residual_forecast_cache" not in options
+    ref = options["h3_ref_kv_cache"]
+    assert ref.cache_mode == "all_refs" and ref.min_ref_tokens == 448
+    assert out.set_model_patch_replace.call_count == 50
+    wrappers = mod.comfy.patcher_extension.WrappersMP
+    assert [call.args for call in out.add_wrapper_with_key.call_args_list] == [
+        (wrappers.OUTER_SAMPLE, "h3_ref_kv_cache", rk._ref_kv_outer_wrapper),
+        (wrappers.DIFFUSION_MODEL, "h3_ref_kv_cache", rk._ref_kv_diff_wrapper),
+    ]
+    for steps, refresh in ((4, set()), (6, {3}), (20, {10})):
+        state = ref.clone()
+        state.prepare([1 - i / steps for i in range(steps + 1)], clone.model.diffusion_model)
+        assert state.refresh_step_set == refresh
+    print("PASS: Reference Cache Only installs only reference wrappers and uses automatic refresh")
+
+
+def test_reference_only_without_eligible_references():
+    model = Mock()
+    clone = model.clone.return_value
+    clone.model_options = {"transformer_options": {}}
+    clone.model.diffusion_model.blocks = [Mock() for _ in range(2)]
+    out, = mod.MiniMaxH3Accelerator.execute(model, preset="Reference Cache Only").result
+    ref = out.model_options["transformer_options"]["h3_ref_kv_cache"]
+    # A single 864 x 480 first frame supplies 405 tokens, below the 448-token minimum.
+    key = dict(resolved_frame_index=0, latent=torch.empty(1, 24, 1, 30, 54))
+    for keyframes in ([], [key]):
+        layout = PackedLayout(64, 17, 30, 54, 93, keyframes=keyframes)
+        args = dict(layout=layout, transformer_options={}, img=torch.empty(layout.seq_len, 8))
+        state = ref.clone().prepare([1 - i / 20 for i in range(21)], clone.model.diffusion_model)
+        with patch.object(rk, "_backend_issue", side_effect=AssertionError("unexpected backend probe")):
+            for i, sigma in enumerate(state.sample_sigmas[:-1]):
+                state.active_step_idx, state.active_sigma = i, sigma
+                state._begin_blocks(args)
+                assert state.active_mode is None
+        assert state.full_steps == 20 and state.host_bytes == 0 and not state.branches
+
+    # An incompatible model must never cause a fallback to step skipping.
+    unsupported = Mock()
+    unsupported.clone.return_value.model_options = {"transformer_options": {}}
+    unsupported.clone.return_value.model.diffusion_model.blocks = []
+    out, = mod.MiniMaxH3Accelerator.execute(unsupported, preset="Reference Cache Only").result
+    assert out.model_options["transformer_options"] == {}
+    out.add_wrapper_with_key.assert_not_called()
+    out.set_model_patch_replace.assert_not_called()
+    print("PASS: text only, small references and unsupported models keep all steps without a cache")
 
 
 def test_reference_limits_and_cleanup():
@@ -1165,11 +1221,11 @@ def test_public_schema():
     assert schema.display_name == "MiniMax H3 Accelerator"
     assert {"H3 cache", "Ref-KV", "Residual Forecast"}.issubset(schema.search_aliases)
     assert [widget.id for widget in schema.inputs] == ["model", "preset"]
-    assert schema.inputs[1].options == ["Balanced", "Max Speed"]
+    assert schema.inputs[1].options == ["Balanced", "Max Speed", "Reference Cache Only"]
     assert schema.inputs[1].default == "Balanced" and schema.inputs[1].display_name == "Preset"
     assert all(widget.tooltip and not widget.advanced for widget in schema.inputs)
     assert len(schema.outputs) == 1
-    print("PASS: one MODEL node, two preset choices and no Advanced inputs")
+    print("PASS: one MODEL node, three preset choices and no Advanced inputs")
 
 
 if __name__ == "__main__":

@@ -9,6 +9,8 @@ https://github.com/user-attachments/assets/0bb9880e-f1b4-45f7-ba70-20b3e63d150a
 - **Residual Forecast** uses earlier steps to predict video and audio updates separately. H3 can skip model calls even with just a text prompt.
 - **Reference Cache** reuses calculations for reference images, video and audio. H3 still reads the prompt on every model call.
 
+**Reference Cache Only** turns off Residual Forecast and keeps every sampling step. It has no effect on text-only workflows. With a small reference, caching can take more time than it saves.
+
 ## Comparisons
 
 Sampling time and speedup over Stock H3 on an RTX 3090 Ti. Each row uses the same inputs and seed, with one timed run per setting after warm-up.
@@ -24,7 +26,7 @@ Sampling time and speedup over Stock H3 on an RTX 3090 Ti. Each row uses the sam
 
 The sequential test uses an earlier Stock H3 run, so its speedups are approximate. [Settings and inputs](benchmarks/README.md) · [Timings and audio scores](benchmarks/comparisons.csv)
 
-Both presets can change the picture and sound. Each clip plays three times, once with each render's original stereo audio. The green label marks the active track.
+All presets can change the picture and sound. Each clip plays three times, once with each render's original stereo audio. The green label marks the active track.
 
 ### Text to video
 
@@ -46,7 +48,7 @@ https://github.com/user-attachments/assets/ae25d822-1e44-4d48-9781-e157117d2001
 
 ### Turbo image to video
 
-Stock H3 and both presets use the same eight-step FL2VA Turbo LoRA.
+All three renders use the same eight-step FL2VA Turbo LoRA.
 
 https://github.com/user-attachments/assets/3a78ee32-10b0-4dcd-b574-b1fa7b943f85
 
@@ -78,8 +80,8 @@ git clone https://github.com/skolastick/ComfyUI-MiniMaxH3-Accelerator.git custom
 
 1. Drag [robot.json](example_workflows/robot.json) into ComfyUI and select your models. This example needs only a prompt.
 2. In your own workflow, add **MiniMax H3 Accelerator** after LoRAs and other model patches. Connect its MODEL output to the guider or sampler and any scheduler that uses the model.
-3. Start with **Balanced**. Try **Max Speed** for drafts. Select the node and press **Ctrl+B** to compare with Stock H3.
+3. Start with **Balanced**. Try **Max Speed** for drafts or **Reference Cache Only** to keep every step. Select the node and press **Ctrl+B** to compare with Stock H3.
 
-The node uses ComfyUI's attention settings, including PyTorch attention. Reference Cache needs CUDA and Comfy Kitchen. If either is unavailable, Residual Forecast can still skip steps.
+The node uses ComfyUI's attention settings, including PyTorch attention. Reference Cache needs CUDA and Comfy Kitchen. If caching is unavailable, **Reference Cache Only** does nothing. **Balanced** and **Max Speed** can still skip steps.
 
-The reference cache manages system RAM automatically. It used 3.68 GiB for the zebra video and none for text alone. Both presets run every step on schedules of six steps or fewer, so bypass the node for six-step text-to-image.
+The reference cache manages system RAM automatically. It used 3.68 GiB for the zebra video and none for text alone. All presets run every step on schedules of six steps or fewer, so bypass the node for six-step text-to-image.

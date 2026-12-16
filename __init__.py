@@ -27,6 +27,8 @@ _MAX_WINDOW_SLOTS = 16
 
 _BALANCED = "Balanced"
 _MAX_SPEED = "Max Speed"
+_REFERENCE_ONLY = "Reference Cache Only"
+_PRESETS = (_BALANCED, _MAX_SPEED, _REFERENCE_ONLY)
 
 
 def _time_shift_inv(sigma: float, shift: float) -> float:
@@ -304,7 +306,7 @@ class ResidualForecastState:
                 if len(hlist) > 2:
                     del hlist[0]
             if self.verbose:
-                logging.info(f"Residual Forecast: EVAL (sigma={sigma_v:.4f})")
+                logging.info(f"Residual Forecast: ran H3 at sigma={sigma_v:.4f}")
         return out
 
 
@@ -375,9 +377,13 @@ class MiniMaxH3Accelerator(io.ComfyNode):
                 io.Combo.Input(
                     "preset",
                     display_name="Preset",
-                    options=[_BALANCED, _MAX_SPEED],
+                    options=list(_PRESETS),
                     default=_BALANCED,
-                    tooltip="Start with Balanced. Max Speed can save more time but may change details and sound.",
+                    tooltip=(
+                        "Start with Balanced. Max Speed can skip more steps. "
+                        "Reference Cache Only keeps every step and reuses calculations for reference images, video or audio. "
+                        "It has no effect without a reference. All presets can change details and sound."
+                    ),
                 ),
             ],
             outputs=[io.Model.Output()],
@@ -385,11 +391,14 @@ class MiniMaxH3Accelerator(io.ComfyNode):
 
     @classmethod
     def execute(cls, model, preset=_BALANCED) -> io.NodeOutput:
-        if preset not in (_BALANCED, _MAX_SPEED):
+        if preset not in _PRESETS:
             raise ValueError(f"Unknown MiniMax H3 Accelerator preset: {preset!r}")
 
         m = model.clone()
         attach_ref_kv_cache(m, refresh_steps="none" if preset == _MAX_SPEED else "auto")
+        if preset == _REFERENCE_ONLY:
+            return io.NodeOutput(m)
+
         m.model_options["transformer_options"]["residual_forecast_cache"] = ResidualForecastState(
             reuse_threshold=0.45,
             start_percent=0.25,

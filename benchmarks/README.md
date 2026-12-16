@@ -12,7 +12,11 @@ The CSV compares each original render with Stock H3. PSNR and SSIM measure image
 
 ## Preset behavior
 
-Both presets can skip model calls on schedules longer than six steps. On schedules over 12 steps, Balanced allows up to two skips in a row and Max Speed allows three. Balanced refreshes the reference cache halfway through schedules of at least six steps. Max Speed skips that refresh.
+Balanced and Max Speed can skip model calls on schedules longer than six steps. On schedules over 12 steps, Balanced allows up to two skips in a row and Max Speed allows three.
+
+Reference Cache Only leaves Residual Forecast off. It uses the same cache settings as Balanced, including a halfway refresh on schedules of at least six steps. Max Speed skips that refresh. The published comparisons cover Stock H3, Balanced and Max Speed.
+
+Reference caching starts at 448 reference tokens. A single first frame at 864 × 480 supplies 405 tokens, so the node leaves it uncached. At 1344 × 768 the same frame supplies 1,008 tokens.
 
 The cache uses 4 bits for visual references, with INT8 as a fallback. Reference audio uses INT8. The cache and its transfer buffers share a 16 GiB system RAM limit. When sizing them, the node aims to leave 4 GiB free. It caches fewer blocks or skips caching if space runs low.
 
@@ -82,7 +86,7 @@ Use [Yan Krukau's drummer](https://www.pexels.com/photo/a-man-holding-a-drumstic
 
 Use [Jeffrey Eisen's kayak](https://www.pexels.com/photo/man-using-yellow-kayak-on-the-river-9172871/) as the first frame. The three windows use `context_length=56`, `context_overlap=22`, `carry_frames=22` and `sequential_steps=10`. H3 runs the first 10 steps per window, then the last 10 across all three.
 
-Both presets run H3 at step 10 in each window so the next window gets freshly computed audio and video in the overlap. Stock H3 ran in an earlier session. Other GPU activity may have affected the preset timings.
+Balanced and Max Speed run H3 at step 10 in each window so the next window gets freshly computed audio and video in the overlap. Stock H3 ran in an earlier session. Other GPU activity may have affected the preset timings.
 
 > A smooth side tracking shot following the same paddler in the yellow kayak to the right. A low stone arch bridge comes into view from the right. The kayak glides beneath it, passes through cool shadow, then returns to bright sunlight. The paddler alternates strokes, lifting small drops of water off each blade. Keep the whole yellow kayak in frame as a narrow wake trails behind it. Audio: gentle splashes in time with the paddle, a short echo under the arch, then birdsong. One continuous shot, no cuts, music, speech or text.
 
@@ -90,7 +94,7 @@ Both presets run H3 at step 10 in each window so the next window gets freshly co
 
 [coast.json](../example_workflows/coast.json) · [Comparison](../README.md#4-mp-image-edit) · 2048 × 2048 · 6 steps · `euler`
 
-Load [Karen Cann's road](https://unsplash.com/photos/a-coastal-road-runs-alongside-the-ocean-with-grassy-cliffs-FGoqVZSqeSk), [Nick Baker's camper](https://unsplash.com/photos/yellow-volkswagen-t2-van-on-concrete-road-VuPIUePS_vU) and [Samantha Fortney's dog](https://unsplash.com/photos/a-golden-retriever-dog-wearing-a-bandana-and-looking-at-the-camera-yTEgmxui2KI) in that order. Both presets ran all six steps. The bottom row shows crops at the original resolution.
+Load [Karen Cann's road](https://unsplash.com/photos/a-coastal-road-runs-alongside-the-ocean-with-grassy-cliffs-FGoqVZSqeSk), [Nick Baker's camper](https://unsplash.com/photos/yellow-volkswagen-t2-van-on-concrete-road-VuPIUePS_vU) and [Samantha Fortney's dog](https://unsplash.com/photos/a-golden-retriever-dog-wearing-a-bandana-and-looking-at-the-camera-yTEgmxui2KI) in that order. Balanced and Max Speed ran all six steps. The bottom row shows crops at the original resolution.
 
 > Turn the coastal road in &lt;Picture 1&gt; into a square travel photograph. Park the yellow and white camper van from &lt;Picture 2&gt; on the grassy shoulder to the left of the road, facing the camera at a slight angle. Place the golden retriever from &lt;Picture 3&gt; sitting in the grass just in front of the passenger-side headlight. Keep the dog's patterned bandana, the van's round headlights, white roof and chrome bumper. Show the full van and both front paws. Keep the sea on the left and the cliffs on the right. Match the cool daylight, shadows under the tires and reflections of the sky in the windshield. No people.
 
