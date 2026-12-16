@@ -18,6 +18,8 @@ Reference Cache Only leaves Residual Forecast off. It uses the same cache settin
 
 Reference caching starts at 448 reference tokens. A single first frame at 864 × 480 supplies 405 tokens, so the node leaves it uncached. At 1344 × 768 the same frame supplies 1,008 tokens.
 
+The cutoff determines when caching starts. It doesn't guarantee a speedup. In a separate 20-step run of the speaking portrait, the photo accounted for 494 of 12,352 tokens. Stock H3 took 84.37 s and Reference Cache Only took 82.81 s in the same session. Larger references give H3 more work to reuse.
+
 The cache uses 4 bits for visual references, with INT8 as a fallback. Reference audio uses INT8. The cache and its transfer buffers share a 16 GiB system RAM limit. When sizing them, the node aims to leave 4 GiB free. It caches fewer blocks or skips caching if space runs low.
 
 Reference Cache keeps every target audio token live. On skipped steps, Residual Forecast predicts H3’s 32-channel audio latent separately in FP32. H3 decodes it to stereo.

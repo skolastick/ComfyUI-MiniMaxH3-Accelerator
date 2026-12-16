@@ -9,7 +9,7 @@ https://github.com/user-attachments/assets/0bb9880e-f1b4-45f7-ba70-20b3e63d150a
 - **Residual Forecast** uses earlier steps to predict video and audio updates separately. H3 can skip model calls even with just a text prompt.
 - **Reference Cache** reuses calculations for reference images, video and audio. H3 still reads the prompt on every model call.
 
-**Reference Cache Only** turns off Residual Forecast and keeps every sampling step. It has no effect on text-only workflows. With a small reference, caching can take more time than it saves.
+Use **Reference Cache Only** for large references, especially video clips. It turns off Residual Forecast and keeps every sampling step. A single small photo may save little or no time. Text-only workflows get no benefit.
 
 ## Comparisons
 
@@ -80,7 +80,7 @@ git clone https://github.com/skolastick/ComfyUI-MiniMaxH3-Accelerator.git custom
 
 1. Drag [robot.json](example_workflows/robot.json) into ComfyUI and select your models. This example needs only a prompt.
 2. In your own workflow, add **MiniMax H3 Accelerator** after LoRAs and other model patches. Connect its MODEL output to the guider or sampler and any scheduler that uses the model.
-3. Start with **Balanced**. Try **Max Speed** for drafts or **Reference Cache Only** to keep every step. Select the node and press **Ctrl+B** to compare with Stock H3.
+3. Start with **Balanced**. Try **Max Speed** for drafts. For large references where you want every step, choose **Reference Cache Only**. Press **Ctrl+B** on the node to compare with Stock H3.
 
 The node uses ComfyUI's attention settings, including PyTorch attention. Reference Cache needs CUDA and Comfy Kitchen. If caching is unavailable, **Reference Cache Only** does nothing. **Balanced** and **Max Speed** can still skip steps.
 

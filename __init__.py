@@ -381,8 +381,8 @@ class MiniMaxH3Accelerator(io.ComfyNode):
                     default=_BALANCED,
                     tooltip=(
                         "Start with Balanced. Max Speed can skip more steps. "
-                        "Reference Cache Only keeps every step and reuses calculations for reference images, video or audio. "
-                        "It has no effect without a reference. All presets can change details and sound."
+                        "Reference Cache Only keeps every step and works best with large references like video clips. "
+                        "It does nothing without a reference. All presets can change details and sound."
                     ),
                 ),
             ],
